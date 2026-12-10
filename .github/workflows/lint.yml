@@ -1,0 +1,28 @@
+name: lint
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  stylua:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: JohnnyMorganz/stylua-action@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: 2.6.0
+          args: false
+      - name: Install selene
+        run: |
+          curl -sSfL -o selene.zip https://github.com/Kampfkarren/selene/releases/download/0.33.0/selene-0.33.0-linux.zip
+          mkdir -p "$HOME/.local/bin"
+          unzip -q selene.zip -d "$HOME/.local/bin"
+          rm selene.zip
+          chmod +x "$HOME/.local/bin/selene"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install lizard
+        run: pipx install lizard==1.26.1
+      - run: make check
