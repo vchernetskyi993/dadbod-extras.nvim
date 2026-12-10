@@ -7,7 +7,8 @@ local max_query_lines = 200
 
 ---@class DadbodExtras.Output
 ---@field file string result file
----@field db string database the query ran on
+---@field conn string|nil connection name the query ran on
+---@field db string `<connection>/<database>` the query ran on
 ---@field query string query text, on one line
 ---@field time integer
 
@@ -28,6 +29,18 @@ local function read_query(input)
   return text
 end
 
+--- Connection name of the buffer the query runs from, when the query uses
+--- that buffer's `b:db`. A rerun from the result buffer keeps the previous one.
+---@param file string result file
+---@param url string
+---@return string|nil
+local function query_conn(file, url)
+  if vim.b.db == url and type(vim.b.db_conn) == "string" then
+    return vim.b.db_conn
+  end
+  return outputs[file] and outputs[file].conn
+end
+
 ---@param match string `<result file>/DBExecutePre`
 function M.record(match)
   local file = match:gsub("/DBExecutePre$", "")
@@ -35,12 +48,20 @@ function M.record(match)
   if type(query) ~= "table" or type(query.db_url) ~= "string" then
     return
   end
+  local conn = query_conn(file, query.db_url)
   outputs[file] = {
     file = file,
-    db = require("dadbod-extras.url").database(query.db_url),
+    conn = conn,
+    db = require("dadbod-extras.url").label(query.db_url, conn),
     query = read_query(query.input),
     time = os.time(),
   }
+end
+
+---@param file string result file
+---@return DadbodExtras.Output|nil
+function M.get(file)
+  return outputs[file]
 end
 
 --- Outputs whose result file still exists, newest first.

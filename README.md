@@ -89,7 +89,7 @@ vim.keymap.set({ "n", "v" }, "<localleader>r", ":DBRun<cr>")
 require("telescope").extensions.dadbod.outputs()
 ```
 
-Lists the outputs of queries run in this session, newest first, with the time, the database and the query. The preview shows the result; selecting one opens it in the preview window, like `:DB` does.
+Lists the outputs of queries run in this session, newest first, with the time, the connection and database (`<connection>/<database>`, as in the statusline) and the query. The preview shows the result; selecting one opens it in the preview window, like `:DB` does.
 
 The database is the last path segment of the connection URL (`app` for `postgres://host/app`, `x.db` for `sqlite:/tmp/x.db`), or its scheme when the URL has no path.
 
@@ -111,7 +111,7 @@ require("lualine").setup {
 require("dadbod-extras").statusline()
 ```
 
-Shows `<connection>/<database>` of the current buffer: the connection name from `:DBConnection` (`b:db_conn`) and the database of its URL (`b:db`), named like in the outputs picker. Without a connection name it shows only the database, and nothing when the buffer has no connection. Result buffers show the database their query ran on. The lualine component's icon comes from nvim-web-devicons, when installed; set `icon` to override it.
+Shows `<connection>/<database>` of the current buffer: the connection name from `:DBConnection` (`b:db_conn`) and the database of its URL (`b:db`), named like in the outputs picker. Without a connection name it shows only the database, and nothing when the buffer has no connection. Result buffers show the connection and database their query ran on. The lualine component's icon comes from nvim-web-devicons, when installed; set `icon` to override it.
 
 ## Configuration
 

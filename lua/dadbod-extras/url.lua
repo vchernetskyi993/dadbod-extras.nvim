@@ -31,4 +31,16 @@ function M.database(url)
   return url:match("^(.-):/") or url:match("^[^:]*")
 end
 
+--- `<connection>/<database>` of the URL, or `<database>` without `conn`.
+---@param url string
+---@param conn any connection name
+---@return string
+function M.label(url, conn)
+  local database = M.database(url)
+  if type(conn) ~= "string" then
+    return database
+  end
+  return conn .. "/" .. database
+end
+
 return M

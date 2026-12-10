@@ -36,19 +36,20 @@ end
 
 --- `<connection>/<database>` of the current buffer, `<database>` without a
 --- connection name (`b:db_conn`), or `""` without a connection (`b:db`).
+--- Result buffers show the ones their query ran on.
 ---@return string
 function M.statusline()
   local db = vim.b.db
-  local url = type(db) == "table" and db.db_url or db
-  if type(url) ~= "string" then
+  local url = require("dadbod-extras.url")
+  if type(db) == "table" and type(db.db_url) == "string" then
+    local file = vim.api.nvim_buf_get_name(0)
+    local out = require("dadbod-extras.outputs").get(file)
+    return out and out.db or url.label(db.db_url)
+  end
+  if type(db) ~= "string" then
     return ""
   end
-  local database = require("dadbod-extras.url").database(url)
-  local conn = vim.b.db_conn
-  if type(conn) ~= "string" then
-    return database
-  end
-  return conn .. "/" .. database
+  return url.label(db, vim.b.db_conn)
 end
 
 return M
